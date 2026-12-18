@@ -24,3 +24,13 @@ class DataAnalyzer:
         after = self.df[target_col].isna().sum()
         print(before, after)
         return self.df
+    
+
+    def detect_outliers(self, column, threshold=1.5):
+        q1 = self.df[column].quantile(0.25)
+        q3 = self.df[column].quantile(0.75)
+        iqr = q3 - q1
+        lower = q1 - threshold * iqr
+        upper = q3 + threshold * iqr
+        mask = (self.df[column] < lower ) | (self.df[column] > upper)
+        return self.df[mask]

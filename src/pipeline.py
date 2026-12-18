@@ -12,6 +12,7 @@ class DataAnalyzer:
 
         self.df = pd.concat([first, second], ignore_index=True)
         self.df["InvoiceDate"] = pd.to_datetime(self.df["InvoiceDate"])
+        self.df["amount"] = self.df["Quantity"] * self.df["Price"]
         return self.df
 
     def handle_missing_values(self, group_col="StockCode", target_col="Description"):
@@ -34,3 +35,16 @@ class DataAnalyzer:
         upper = q3 + threshold * iqr
         mask = (self.df[column] < lower ) | (self.df[column] > upper)
         return self.df[mask]
+    
+    def calculate_rfm(self):
+        valid = self.df[(self.df["Quantity"] > 0) & (self.df["Customer ID"].notna())]
+        snapshot = valid["InvoiceDate"].max() + pd.Timedelta(days=1)
+        rfm = valid.groupby("Customer ID").agg(
+            last_date=("InvoiceDate", "max"),
+            Frequency=("Invoice", "nunique"),
+            Monetary=("amount", "sum"),
+        )
+        rfm["Recency"] = (snapshot - rfm["last_date"]).dt.days
+        return rfm[["Recency", "Frequency", "Monetary"]]
+
+    

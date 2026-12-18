@@ -14,4 +14,13 @@ class DataAnalyzer:
         self.df["InvoiceDate"] = pd.to_datetime(self.df["InvoiceDate"])
         return self.df
 
-
+    def handle_missing_values(self, group_col="StockCode", target_col="Description"):
+        before = self.df[target_col].isna().sum()
+        s = self.df.groupby(group_col)[target_col].transform("first")
+        
+        self.df[target_col] = self.df[target_col].fillna(s)
+        self.df[target_col] = self.df[target_col].fillna("UNKNOWN")
+        
+        after = self.df[target_col].isna().sum()
+        print(before, after)
+        return self.df

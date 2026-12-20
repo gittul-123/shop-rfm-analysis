@@ -62,6 +62,11 @@ class DataAnalyzer:
 
         return rfm[["Recency", "Frequency", "Monetary", "R_score", "F_score", "M_score", "Segment"]]
 
+    def add_text_features(self, column="Description"):
+        self.df["desc_len"] = self.df[column].str.len()
+        self.df["word_count"] = self.df[column].str.split().str.len()
+        return self.df
+
     def summarize_segments(self, rfm):
         summary = rfm.groupby("Segment").agg(
             Customers=("Recency", "count"),

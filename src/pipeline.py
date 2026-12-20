@@ -50,16 +50,25 @@ class DataAnalyzer:
         rfm["F_score"] = pd.qcut(rfm["Frequency"].rank(method="first"), 5, labels=[1,2,3,4,5])
         rfm["M_score"] = pd.qcut(rfm["Monetary"], 5, labels=[1,2,3,4,5])
 
+        r = rfm["R_score"].astype(int)
+        f = rfm["F_score"].astype(int)
         conditions = [
-            (rfm["R_score"] >= 4) & (rfm["F_score"] >= 4),
-            (rfm["R_score"] <= 2) & (rfm["F_score"] <= 2),
-            (rfm["R_score"] >= 4) & (rfm["F_score"] <= 2),
+            (r >= 4) & (f >= 4),
+            (r <= 2) & (f <= 2),
+            (r >= 4) & (f <= 2),
         ]
         names = ["VIP", "Churned", "New"]
         rfm["Segment"] = np.select(conditions, names, default="Loyal")
 
         return rfm[["Recency", "Frequency", "Monetary", "R_score", "F_score", "M_score", "Segment"]]
 
-    
+    def summarize_segments(self, rfm):
+        summary = rfm.groupby("Segment").agg(
+            Customers=("Recency", "count"),
+            Avg_Recency=("Recency", "mean"),
+            Avg_Frequency=("Frequency", "mean"),
+            Avg_Monetary=("Monetary", "mean"),
+        )
+        return summary
 
     

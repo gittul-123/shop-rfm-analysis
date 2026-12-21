@@ -34,7 +34,7 @@ class DataAnalyzer:
         return self.df[mask]
     
     def calculate_rfm(self):
-        valid = self.df[(self.df["Quantity"] > 0) & (self.df["Customer ID"].notna())]
+        valid = self.df[(self.df["Quantity"] > 0) & (self.df["Price"] > 0) & (self.df["Customer ID"].notna())]
         snapshot = valid["InvoiceDate"].max() + pd.Timedelta(days=1)
         rfm = valid.groupby("Customer ID").agg(
             last_date=("InvoiceDate", "max"),

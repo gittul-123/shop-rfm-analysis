@@ -1,5 +1,6 @@
 import pandas as pd
 import numpy as np
+import gzip
 
 class DataAnalyzer:
     def __init__(self, data_paths):
@@ -76,4 +77,19 @@ class DataAnalyzer:
         )
         return summary
 
+    def add_image_features(self, image_path, seed=42):
+        with gzip.open(image_path, "rb") as f:
+            images = np.frombuffer(f.read(), dtype=np.uint8, offset=16).reshape(-1, 28, 28)
+
+        codes = self.df["StockCode"].unique()
+        rng = np.random.default_rng(seed)
+        idx = rng.integers(0, len(images), size=len(codes))
+        picked = images[idx]
+
+        img_mean = pd.Series(picked.mean(axis=(1, 2)), index=codes)
+        img_std = pd.Series(picked.std(axis=(1, 2)), index=codes)
+
+        self.df["img_mean"] = self.df["StockCode"].map(img_mean)
+        self.df["img_std"] = self.df["StockCode"].map(img_std)
+        return self.df
     

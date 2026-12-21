@@ -29,11 +29,7 @@ class DataAnalyzer:
     
 
     def detect_outliers(self, column, threshold=1.5):
-        q1 = self.df[column].quantile(0.25)
-        q3 = self.df[column].quantile(0.75)
-        iqr = q3 - q1
-        lower = q1 - threshold * iqr
-        upper = q3 + threshold * iqr
+        lower, upper = self._iqr_bounds(column, threshold)
         mask = (self.df[column] < lower ) | (self.df[column] > upper)
         return self.df[mask]
     
@@ -93,3 +89,13 @@ class DataAnalyzer:
         self.df["img_std"] = self.df["StockCode"].map(img_std)
         return self.df
     
+    def clip_outliers(self, column, threshold=1.5):
+        lower, upper = self._iqr_bounds(column, threshold)
+        self.df[column + "_clipped"] = self.df[column].clip(lower, upper)
+        return self.df
+
+    def _iqr_bounds(self, column, threshold=1.5):
+        q1 = self.df[column].quantile(0.25)
+        q3 = self.df[column].quantile(0.75)
+        iqr = q3 - q1
+        return q1 - threshold * iqr, q3 + threshold * iqr

@@ -7,9 +7,11 @@ class DataAnalyzer:
         self.data_paths = data_paths
         self.df = None
 
-    def load_data(self):
+    def load_data(self, drop_overlap=True):
         first = pd.read_csv(self.data_paths[0])
         second = pd.read_csv(self.data_paths[1])
+        if drop_overlap:
+            second = second[~second["Invoice"].isin(first["Invoice"])]
 
         self.df = pd.concat([first, second], ignore_index=True)
         self.df["InvoiceDate"] = pd.to_datetime(self.df["InvoiceDate"])

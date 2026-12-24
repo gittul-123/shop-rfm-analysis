@@ -73,9 +73,9 @@ class DataAnalyzer:
         )
         return summary
 
-    def add_image_features(self, image_path, seed=42):
+    def add_image_features(self, image_path, seed=42, image_size=28, header_offset=16):
         with gzip.open(image_path, "rb") as f:
-            images = np.frombuffer(f.read(), dtype=np.uint8, offset=16).reshape(-1, 28, 28)
+            images = np.frombuffer(f.read(), dtype=np.uint8, offset=header_offset).reshape(-1, image_size, image_size)
 
         codes = self.df["StockCode"].unique()
         rng = np.random.default_rng(seed)

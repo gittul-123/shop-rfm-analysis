@@ -4,7 +4,7 @@
 온라인 쇼핑몰 거래 데이터로 고객을 RFM(최근성, 빈도, 금액)으로 나누고, 단골(VIP) 고객과 이탈 위험 고객을 찾는다. 분석 코드는 `src/pipeline.py`의 `DataAnalyzer` 클래스에 있고, 결과와 해석은 `notebooks/analysis_report.ipynb`에 있다.
 
 ## 데이터 설명
-- **거래 데이터**: UCI Online Retail II (1,067,371행, 8개 컬럼, CC BY 4.0). 출처: UCI Machine Learning Repository
+- **거래 데이터**: UCI Online Retail II (1,044,848행, 8개 컬럼, CC BY 4.0, 두 시트의 겹침 구간 제거 후). 출처: UCI Machine Learning Repository
 - **이미지 데이터**: Fashion-MNIST 학습 이미지 (MIT 라이선스). 상품 코드(StockCode)마다 **무작위로** 붙인 실습용 데이터라서 실제 상품 이미지와 관계가 없다. 이미지 특징(img_mean, img_std)으로는 결론을 내리지 않았다.
 - 주요 컬럼: Invoice, StockCode, Description, Quantity, InvoiceDate, Price, Customer ID, Country
 
@@ -43,10 +43,10 @@
 ### RFM 세그먼트 (고객 5,878명)
 | 세그먼트 | 고객 수 | 비율 | 평균 Recency(일) | 평균 Frequency | 평균 Monetary(£) | 매출 비중 |
 |---|---|---|---|---|---|---|
-| VIP | 1,482 | 25.2% | 20 | 15.7 | 8,295 | 69.3% |
-| Loyal | 2,430 | 41.3% | 182 | 4.6 | 1,806 | 24.7% |
-| Churned | 1,523 | 25.9% | 459 | 1.3 | 438 | 3.8% |
-| New | 443 | 7.5% | 28 | 1.5 | 891 | 2.2% |
+| VIP | 1,482 | 25.2% | 20 | 15.7 | 8,136 | 69.2% |
+| Loyal | 2,430 | 41.3% | 182 | 4.6 | 1,779 | 24.8% |
+| Churned | 1,523 | 25.9% | 459 | 1.3 | 432 | 3.8% |
+| New | 443 | 7.5% | 28 | 1.5 | 888 | 2.3% |
 
 규칙(R, F는 5분위 점수, 높을수록 좋음): VIP는 R≥4이고 F≥4, Churned는 R≤2이고 F≤2, New는 R≥4이고 F≤2, 나머지는 Loyal이다.
 

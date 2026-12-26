@@ -35,9 +35,15 @@ class DataAnalyzer:
         mask = (self.df[column] < lower ) | (self.df[column] > upper)
         return self.df[mask]
     
-    def calculate_rfm(self):
+    def calculate_rfm(self, n_bins=5, snapshot_date=None):
         valid = self.df[(self.df["Quantity"] > 0) & (self.df["Price"] > 0) & (self.df["Customer ID"].notna())]
-        snapshot = valid["InvoiceDate"].max() + pd.Timedelta(days=1)
+
+        if snapshot_date is None:
+            snapshot = valid["InvoiceDate"].max() + pd.Timedelta(days=1)
+        else:
+            snapshot = pd.Timestamp(snapshot_date)
+            valid = valid[valid["InvoiceDate"] < snapshot]
+        
         rfm = valid.groupby("Customer ID").agg(
             last_date=("InvoiceDate", "max"),
             Frequency=("Invoice", "nunique"),
@@ -45,9 +51,9 @@ class DataAnalyzer:
         )
         rfm["Recency"] = (snapshot - rfm["last_date"]).dt.days
 
-        rfm["R_score"] = pd.qcut(rfm["Recency"], 5, labels=[5,4,3,2,1])
-        rfm["F_score"] = pd.qcut(rfm["Frequency"].rank(method="first"), 5, labels=[1,2,3,4,5])
-        rfm["M_score"] = pd.qcut(rfm["Monetary"], 5, labels=[1,2,3,4,5])
+        rfm["R_score"] = pd.qcut(rfm["Recency"], n_bins, labels=list(range(n_bins,0,-1)))
+        rfm["F_score"] = pd.qcut(rfm["Frequency"].rank(method="first"), n_bins, labels=list(range(1,n_bins+1)))
+        rfm["M_score"] = pd.qcut(rfm["Monetary"], n_bins, labels=list(range(1,n_bins+1)))
 
         r = rfm["R_score"].astype(int)
         f = rfm["F_score"].astype(int)

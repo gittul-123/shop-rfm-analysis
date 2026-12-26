@@ -59,7 +59,7 @@
 | `handle_missing_values()` | Description 결측을 같은 StockCode의 값으로 대치, 남으면 "UNKNOWN" | `group_col`, `target_col` |
 | `detect_outliers()`, `clip_outliers()` | IQR 경계로 이상치 탐지, 경계값으로 제한 | `column`, `threshold` |
 | `add_text_features()`, `add_image_features()` | 상품명 길이와 단어 수, 이미지 평균과 표준편차 컬럼 추가 | `column`, `image_path`, `seed`, `image_size` |
-| `calculate_rfm()`, `summarize_segments()` | 고객별 RFM 점수와 세그먼트, 세그먼트별 요약 | - |
+| `calculate_rfm(n_bins=5, snapshot_date=None)`, `summarize_segments()` | 고객별 RFM 점수와 세그먼트, 세그먼트별 요약. `n_bins`는 점수 구간 수, `snapshot_date`는 Recency 기준일(없으면 마지막 거래일 + 1일) | `n_bins`, `snapshot_date` |
 
 각 메서드는 `self.df`를 갱신하고 반환해서 노트북에서 단계별로 호출하고, 해석은 노트북 마크다운에 둔다.
 
@@ -111,6 +111,7 @@
 - 신규 고객이 구매 횟수는 적어도 금액은 VIP급일 것이라는 가설을 확인했으나, VIP 중앙값(£3,406)보다 많이 쓴 신규 고객은 443명 중 3명(0.7%)뿐이라 기각했다.
 - 신규 고객의 주문당 금액이 가장 크다는 가설은 평균(£536)으로는 맞았지만 중앙값(£269)에서는 VIP와 Loyal보다 낮아 기각했다.
 - 최근성 점수 2 이하이고 금액 점수 4 이상인 고객은 Churned에도 64명(매출의 1.0%) 있으나, 규모가 작고 이미 이탈 고객으로 분류되어 있어 3번 인사이트의 대상에서 제외했다.
+- 세그먼트 경계(R, F 점수 4 이상 또는 2 이하)는 5분위 기준이라, `n_bins`를 5가 아닌 값으로 바꾸면 경계를 함께 조정해야 한다.
 
 ## 실행 방법
 

@@ -29,6 +29,8 @@ class DataAnalyzer:
         print(before, after)
         return self.df
     
+    def handle_missing(self, group_col="StockCode", target_col="Description"):
+        return self.handle_missing_values(group_col=group_col, target_col=target_col)
 
     def detect_outliers(self, column, threshold=1.5):
         lower, upper = self._iqr_bounds(column, threshold)

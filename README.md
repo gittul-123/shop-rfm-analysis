@@ -56,7 +56,7 @@
 | 메서드 | 역할 | 주요 인자 |
 |---|---|---|
 | `load_data()` | 두 CSV를 합치고(두 시트의 겹침 구간 제거) 날짜 변환, `amount = Quantity × Price` 계산 | `data_paths`, `drop_overlap` |
-| `handle_missing_values()` | Description 결측을 같은 StockCode의 값으로 대치, 남으면 "UNKNOWN" | `group_col`, `target_col` |
+| `handle_missing_values()` (별칭 `handle_missing()`) | Description 결측을 같은 StockCode의 값으로 대치, 남으면 "UNKNOWN" | `group_col`, `target_col` |
 | `detect_outliers()`, `clip_outliers()` | IQR 경계로 이상치 탐지, 경계값으로 제한 | `column`, `threshold` |
 | `add_text_features()`, `add_image_features()` | 상품명 길이와 단어 수, 이미지 평균과 표준편차 컬럼 추가 | `column`, `image_path`, `seed`, `image_size` |
 | `calculate_rfm(n_bins=5, snapshot_date=None)`, `summarize_segments()` | 고객별 RFM 점수와 세그먼트, 세그먼트별 요약. `n_bins`는 점수 구간 수, `snapshot_date`는 Recency 기준일(없으면 마지막 거래일 + 1일) | `n_bins`, `snapshot_date` |
